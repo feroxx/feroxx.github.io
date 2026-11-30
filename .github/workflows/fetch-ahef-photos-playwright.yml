@@ -1,0 +1,63 @@
+name: Fetch AHEF Photos (Playwright)
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright requests pillow
+
+      - name: Install Playwright Chromium
+        run: |
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
+
+      - name: Run Playwright photo collector
+        id: scrape
+        env:
+          FB_COOKIE: ${{ secrets.FB_COOKIE }}
+        run: |
+          BEFORE_COUNT=$(python -c 'import json, pathlib; p=pathlib.Path("photos/manifest.json"); print(len(json.loads(p.read_text(encoding="utf-8")).get("hashes", []))) if p.exists() else print(0)')
+          python scripts/fetch_photos_playwright.py
+          AFTER_COUNT=$(python -c 'import json, pathlib; p=pathlib.Path("photos/manifest.json"); print(len(json.loads(p.read_text(encoding="utf-8")).get("hashes", []))) if p.exists() else print(0)')
+          if [ "$AFTER_COUNT" -gt "$BEFORE_COUNT" ]; then
+            echo "new_photos=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "new_photos=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build HTML gallery and JSON manifest
+        if: steps.scrape.outputs.new_photos == 'true'
+        run: python scripts/build_gallery.py
+
+      - name: Commit and push changes
+        if: steps.scrape.outputs.new_photos == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos/
+          if git diff --staged --quiet; then
+            echo "Commitlenecek degisiklik bulunamadi."
+          else
+            git commit -m "chore: add new AHEF photos and update gallery"
+            git push
+          fi
