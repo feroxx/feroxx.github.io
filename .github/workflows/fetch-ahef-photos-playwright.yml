@@ -45,12 +45,11 @@ jobs:
             echo "new_photos=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build HTML gallery and JSON manifest
-        if: steps.scrape.outputs.new_photos == 'true'
+- name: Build HTML gallery and JSON manifest
+        if: steps.scrape.outputs.new_photos == 'true' || !hashFiles('photos/gallery.json')
         run: python scripts/build_gallery.py
 
       - name: Commit and push changes
-        if: steps.scrape.outputs.new_photos == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -58,6 +57,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "Commitlenecek degisiklik bulunamadi."
           else
-            git commit -m "chore: add new AHEF photos and update gallery"
+            git commit -m "chore: update AHEF photos and gallery"
             git push
           fi
