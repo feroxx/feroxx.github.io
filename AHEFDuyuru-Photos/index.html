@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AHEF Duyuru Fotoğrafları</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --text: #0f1e36;
+      --muted: #5b6678;
+      --border: #dde3ec;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --ok: #0f766e;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 30, 54, 0.96);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      color: #ccfbf1;
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input,
+    .sort-select,
+    .btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.86rem;
+      padding: 0 12px;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .sort-select option {
+      background: #0f1e36;
+      color: #ffffff;
+    }
+
+    .search-input {
+      min-width: 200px;
+    }
+
+    .btn {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dark);
+    }
+
+    .meta-bar {
+      max-width: 1320px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    main.grid {
+      max-width: 1320px;
+      margin: 14px auto 44px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    main.grid.compact {
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #c6d2e2;
+      box-shadow: 0 10px 24px rgba(15, 30, 54, 0.08);
+    }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-meta {
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .status-box {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 15, 25, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-box {
+      max-width: min(1120px, 100%);
+      max-height: 92dvh;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: #f9fafb;
+    }
+
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .lb-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .lb-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .lightbox-body {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      max-height: calc(92dvh - 58px);
+    }
+
+    .lightbox-body img {
+      max-width: 100%;
+      max-height: 78dvh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 640px) {
+      header.topbar {
+        padding: 12px 14px;
+      }
+      .meta-bar,
+      main.grid {
+        padding: 0 14px;
+      }
+      .search-input {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>AHEF Duyuru Fotoğrafları</h1>
+        <span class="badge" id="countBadge">0 görsel</span>
+        <span class="sync-pill" id="syncPill">Oto kontrol: 5 dk</span>
+      </div>
+
+      <div class="controls">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Dosya adı veya boyut ara..."
+          autocomplete="off"
+        />
+        <select id="sortSelect" class="sort-select" aria-label="Sıralama">
+          <option value="order">Eklenme sırası (yeni → eski)</option>
+          <option value="order_asc">Eklenme sırası (eski → yeni)</option>
+          <option value="name">Dosya adı (A → Z)</option>
+          <option value="size">Boyut (büyük → küçük)</option>
+        </select>
+        <button type="button" id="layoutBtn" class="btn">Yoğun görünüm</button>
+        <button type="button" id="reloadBtn" class="btn btn-accent">Yenile</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="meta-bar">
+    <span id="statusText">Görseller yükleniyor...</span>
+    <span id="updatedText"></span>
+  </div>
+
+  <main class="grid" id="grid">
+    <div class="status-box"><code>photos/gallery.json</code> yükleniyor...</div>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Görsel görüntüleyici">
+    <div class="lightbox-box">
+      <div class="lightbox-head">
+        <span id="lbTitle"></span>
+        <div class="lightbox-actions">
+          <button type="button" class="lb-btn" id="lbPrev">Önceki</button>
+          <button type="button" class="lb-btn" id="lbNext">Sonraki</button>
+          <a class="lb-btn" id="lbRaw" href="#" target="_blank" rel="noopener noreferrer">Orijinali aç</a>
+          <button type="button" class="lb-btn" id="lbClose">Kapat (Esc)</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lbImg" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GALLERY_JSON = "photos/gallery.json";
+    const PHOTOS_DIR = "photos/";
+    const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 dakika
+
+    const gridEl = document.getElementById("grid");
+    const countBadgeEl = document.getElementById("countBadge");
+    const syncPillEl = document.getElementById("syncPill");
+    const statusTextEl = document.getElementById("statusText");
+    const updatedTextEl = document.getElementById("updatedText");
+    const searchInputEl = document.getElementById("searchInput");
+    const sortSelectEl = document.getElementById("sortSelect");
+    const layoutBtnEl = document.getElementById("layoutBtn");
+    const reloadBtnEl = document.getElementById("reloadBtn");
+
+    const lightboxEl = document.getElementById("lightbox");
+    const lbTitleEl = document.getElementById("lbTitle");
+    const lbImgEl = document.getElementById("lbImg");
+    const lbRawEl = document.getElementById("lbRaw");
+    const lbPrevEl = document.getElementById("lbPrev");
+    const lbNextEl = document.getElementById("lbNext");
+    const lbCloseEl = document.getElementById("lbClose");
+
+    let allImages = [];
+    let visibleImages = [];
+    let currentIndex = -1;
+    let lastGallerySignature = "";
+    let pendingData = null;
+
+    function formatBytes(bytes) {
+      if (typeof bytes !== "number" || Number.isNaN(bytes)) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function formatClock(dateObj = new Date()) {
+      return dateObj.toLocaleTimeString("tr-TR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function computeSignature(data) {
+      const images = Array.isArray(data?.images) ? data.images : [];
+      const compactList = images.map((img) => ({
+        order: img.order ?? null,
+        filename: img.filename ?? "",
+        size_bytes: img.size_bytes ?? null,
+        width: img.width ?? null,
+        height: img.height ?? null,
+        added_at: img.added_at ?? null
+      }));
+      return JSON.stringify({
+        updated_at: data?.updated_at ?? "",
+        count: data?.count ?? images.length,
+        images: compactList
+      });
+    }
+
+    function resolveUrl(item) {
+      const raw = item.url || item.filename || "";
+      if (!raw) return "";
+      if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("/")) {
+        return raw;
+      }
+      if (raw.startsWith("photos/")) {
+        return raw;
+      }
+      return `${PHOTOS_DIR}${raw}`;
+    }
+
+    function getFilteredSorted() {
+      const q = searchInputEl.value.trim().toLowerCase();
+      const filtered = allImages.filter((item) => {
+        if (!q) return true;
+        const name = String(item.filename || "").toLowerCase();
+        const dims = item.width && item.height ? `${item.width}x${item.height}` : "";
+        return name.includes(q) || dims.includes(q);
+      });
+
+      const mode = sortSelectEl.value;
+      return [...filtered].sort((a, b) => {
+        if (mode === "order") {
+          return (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);
+        }
+        if (mode === "order_asc") {
+          return (b.order ?? 0) - (a.order ?? 0);
+        }
+        if (mode === "name") {
+          return String(a.filename || "").localeCompare(String(b.filename || ""), "tr");
+        }
+        if (mode === "size") {
+          return (b.size_bytes ?? 0) - (a.size_bytes ?? 0);
+        }
+        return 0;
+      });
+    }
+
+    function render() {
+      visibleImages = getFilteredSorted();
+      countBadgeEl.textContent = `${visibleImages.length} görsel`;
+      statusTextEl.textContent =
+        allImages.length > 0
+          ? `Gösterilen: ${visibleImages.length} / ${allImages.length}`
+          : "Henüz kayıtlı görsel bulunmuyor.";
+
+      gridEl.innerHTML = "";
+
+      if (visibleImages.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "status-box";
+        empty.textContent =
+          allImages.length === 0
+            ? "Henüz görsel eklenmemiş."
+            : "Arama kriterine uygun görsel bulunamadı.";
+        gridEl.appendChild(empty);
+        return;
+      }
+
+      visibleImages.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.tabIndex = 0;
+
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+
+        const img = document.createElement("img");
+        img.src = resolveUrl(item);
+        img.alt = item.filename || "Duyuru görseli";
+        img.loading = "lazy";
+        thumb.appendChild(img);
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "card-name";
+        nameEl.textContent = item.filename || `Görsel #${idx + 1}`;
+
+        const subEl = document.createElement("div");
+        subEl.className = "card-sub";
+
+        const dims = item.width && item.height ? `${item.width}×${item.height}` : "";
+        const size = formatBytes(item.size_bytes);
+        const leftSpan = document.createElement("span");
+        leftSpan.textContent = [dims, size].filter(Boolean).join(" · ") || "Görsel";
+
+        const rightSpan = document.createElement("span");
+        rightSpan.textContent = formatDate(item.added_at);
+
+        subEl.appendChild(leftSpan);
+        subEl.appendChild(rightSpan);
+        meta.appendChild(nameEl);
+        meta.appendChild(subEl);
+
+        card.appendChild(thumb);
+        card.appendChild(meta);
+
+        const open = () => openLightbox(idx);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    function applyGalleryData(data, fromAutoUpdate = false) {
+      allImages = Array.isArray(data.images) ? data.images : [];
+      updatedTextEl.textContent = data.updated_at
+        ? `Son güncelleme: ${formatDate(data.updated_at)}`
+        : "";
+      render();
+      if (fromAutoUpdate) {
+        statusTextEl.textContent = `Yeni güncelleme algılandı · Gösterilen: ${visibleImages.length} / ${allImages.length}`;
+      }
+    }
+
+    function openLightbox(index) {
+      if (index < 0 || index >= visibleImages.length) return;
+      currentIndex = index;
+      const item = visibleImages[currentIndex];
+      const url = resolveUrl(item);
+      const dims = item.width && item.height ? ` (${item.width}×${item.height})` : "";
+
+      lbTitleEl.textContent = `${item.filename || "Görsel"}${dims}`;
+      lbImgEl.src = url;
+      lbImgEl.alt = item.filename || "Duyuru görseli";
+      lbRawEl.href = url;
+
+      lbPrevEl.disabled = currentIndex === 0;
+      lbNextEl.disabled = currentIndex === visibleImages.length - 1;
+
+      lightboxEl.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove("open");
+      lbImgEl.src = "";
+      currentIndex = -1;
+
+      if (pendingData) {
+        const nextData = pendingData;
+        pendingData = null;
+        applyGalleryData(nextData, true);
+      }
+    }
+
+    async function loadGallery({ isBackgroundPoll = false } = {}) {
+      if (!isBackgroundPoll) {
+        statusTextEl.textContent = "Galeri verisi okunuyor...";
+      }
+
+      try {
+        const res = await fetch(`${GALLERY_JSON}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const signature = computeSignature(data);
+        const nowClock = formatClock();
+
+        syncPillEl.textContent = `Kontrol: ${nowClock} (5 dk)`;
+
+        if (isBackgroundPoll && signature === lastGallerySignature) {
+          return;
+        }
+
+        lastGallerySignature = signature;
+
+        if (isBackgroundPoll && lightboxEl.classList.contains("open")) {
+          pendingData = data;
+          statusTextEl.textContent = "Yeni güncelleme hazır; görüntüleyici kapatıldığında uygulanacak.";
+          return;
+        }
+
+        applyGalleryData(data, isBackgroundPoll);
+      } catch (err) {
+        syncPillEl.textContent = `Kontrol hatası: ${formatClock()}`;
+        if (!isBackgroundPoll) {
+          allImages = [];
+          render();
+          statusTextEl.textContent = `photos/gallery.json okunamadı (${err.message}).`;
+        }
+      }
+    }
+
+    searchInputEl.addEventListener("input", render);
+    sortSelectEl.addEventListener("change", render);
+    reloadBtnEl.addEventListener("click", () => loadGallery({ isBackgroundPoll: false }));
+
+    layoutBtnEl.addEventListener("click", () => {
+      const compact = gridEl.classList.toggle("compact");
+      layoutBtnEl.textContent = compact ? "Standart görünüm" : "Yoğun görünüm";
+    });
+
+    lbCloseEl.addEventListener("click", closeLightbox);
+    lbPrevEl.addEventListener("click", () => openLightbox(currentIndex - 1));
+    lbNextEl.addEventListener("click", () => openLightbox(currentIndex + 1));
+
+    lightboxEl.addEventListener("click", (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxEl.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(currentIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(currentIndex + 1);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && lastGallerySignature) {
+        loadGallery({ isBackgroundPoll: true });
+      }
+    });
+
+    loadGallery({ isBackgroundPoll: false });
+    setInterval(() => {
+      if (!document.hidden) {
+        loadGallery({ isBackgroundPoll: true });
+      }
+    }, POLL_INTERVAL_MS);
+  </script>
+</body>
+</html>
