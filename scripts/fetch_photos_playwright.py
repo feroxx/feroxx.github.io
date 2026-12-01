@@ -1,11 +1,13 @@
 import asyncio
 from datetime import datetime, timezone
 import hashlib
+from io import BytesIO
 import json
 import os
 import re
 from pathlib import Path
 from urllib.parse import unquote, urljoin
+from PIL import Image, UnidentifiedImageError
 from playwright.async_api import async_playwright
 import requests
 
@@ -16,6 +18,7 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 SCROLL_STEPS = 12
 SCROLL_PAUSE_SEC = 2.0
+MIN_DIMENSION = 500
 
 
 def load_manifest() -> dict:
@@ -91,6 +94,18 @@ def detect_extension(content_type: str, url: str) -> str:
         return ".jpg"
     match = re.search(r"\.(jpg|jpeg|png|webp)", url.lower())
     return f".{match.group(1)}" if match else ".jpg"
+
+
+def get_valid_dimensions(content: bytes, min_dim: int = MIN_DIMENSION) -> tuple[int, int] | None:
+    """Gorsel gecerli ise ve hem genislik hem yukseklik min_dim uzerindeyse (w, h) dondurur."""
+    try:
+        with Image.open(BytesIO(content)) as im:
+            width, height = im.size
+            if width < min_dim or height < min_dim:
+                return None
+            return int(width), int(height)
+    except (UnidentifiedImageError, OSError):
+        return None
 
 
 async def collect_candidate_urls(page) -> list[str]:
@@ -229,6 +244,8 @@ def download_new_images(urls: list[str]) -> int:
         session.headers["Cookie"] = fb_cookie
 
     added = 0
+    skipped_small = 0
+
     for url in urls:
         full_url = urljoin(TARGET_URL, url)
         try:
@@ -237,6 +254,12 @@ def download_new_images(urls: list[str]) -> int:
             content = resp.content
 
             if len(content) < 8000:
+                skipped_small += 1
+                continue
+
+            dims = get_valid_dimensions(content, MIN_DIMENSION)
+            if dims is None:
+                skipped_small += 1
                 continue
 
             digest = hashlib.sha256(content).hexdigest()
@@ -258,13 +281,14 @@ def download_new_images(urls: list[str]) -> int:
                 }
             )
             added += 1
-            print(f"Yeni foto kaydedildi: {out_path}")
+            print(f"Yeni foto kaydedildi: {out_path} ({dims[0]}x{dims[1]})")
         except requests.RequestException as exc:
             print(f"Indirme hatasi ({full_url}): {exc}")
 
     manifest["hashes"] = sorted(known_hashes)
     manifest["entries"] = entries
     save_manifest(manifest)
+    print(f"Elenen kucuk/gecersiz gorsel sayisi: {skipped_small}")
     return added
 
 
