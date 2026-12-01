@@ -1,0 +1,87 @@
+{
+  "updated_at": "2026-12-01T20:33:07.695422+00:00",
+  "count": 9,
+  "images": [
+    {
+      "order": 1,
+      "filename": "2b31e0ca959b.jpg",
+      "url": "2b31e0ca959b.jpg",
+      "width": 1122,
+      "height": 1402,
+      "size_bytes": 173349,
+      "added_at": "2026-12-01T20:33:06.261626+00:00"
+    },
+    {
+      "order": 2,
+      "filename": "fb216a73b563.jpg",
+      "url": "fb216a73b563.jpg",
+      "width": 1092,
+      "height": 1440,
+      "size_bytes": 172855,
+      "added_at": "2026-12-01T20:33:06.146445+00:00"
+    },
+    {
+      "order": 3,
+      "filename": "a7a49c0fe515.jpg",
+      "url": "a7a49c0fe515.jpg",
+      "width": 1092,
+      "height": 1440,
+      "size_bytes": 124561,
+      "added_at": "2026-12-01T20:33:06.082658+00:00"
+    },
+    {
+      "order": 4,
+      "filename": "1c1d3f32a46b.jpg",
+      "url": "1c1d3f32a46b.jpg",
+      "width": 1092,
+      "height": 1440,
+      "size_bytes": 126045,
+      "added_at": "2026-12-01T20:33:05.973987+00:00"
+    },
+    {
+      "order": 5,
+      "filename": "73ec32e22a08.jpg",
+      "url": "73ec32e22a08.jpg",
+      "width": 1122,
+      "height": 1402,
+      "size_bytes": 146493,
+      "added_at": "2026-12-01T20:33:05.935404+00:00"
+    },
+    {
+      "order": 6,
+      "filename": "94d6b805c9ac.jpg",
+      "url": "94d6b805c9ac.jpg",
+      "width": 1122,
+      "height": 1402,
+      "size_bytes": 212594,
+      "added_at": "2026-12-01T20:33:05.873356+00:00"
+    },
+    {
+      "order": 7,
+      "filename": "68fc358e53c8.jpg",
+      "url": "68fc358e53c8.jpg",
+      "width": 1122,
+      "height": 1402,
+      "size_bytes": 138870,
+      "added_at": "2026-12-01T20:33:05.821530+00:00"
+    },
+    {
+      "order": 8,
+      "filename": "4044a1319f1d.jpg",
+      "url": "4044a1319f1d.jpg",
+      "width": 1086,
+      "height": 1448,
+      "size_bytes": 151678,
+      "added_at": "2026-12-01T20:33:05.678180+00:00"
+    },
+    {
+      "order": 9,
+      "filename": "3de52fe80adf.jpg",
+      "url": "3de52fe80adf.jpg",
+      "width": 960,
+      "height": 960,
+      "size_bytes": 61159,
+      "added_at": "2026-12-01T20:33:05.095523+00:00"
+    }
+  ]
+}
