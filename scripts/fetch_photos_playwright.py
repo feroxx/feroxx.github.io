@@ -78,7 +78,7 @@ def is_skippable_url(url: str) -> bool:
         for token in [
             "emoji",
             "static.xx.fbcdn.net/rsrc.php",
-            "t39.30808-1/",  # profil / avatar kucuk gorselleri
+            "t39.30808-1/",
             "s50x50",
             "s100x100",
             "p50x50",
@@ -129,6 +129,40 @@ def get_valid_dimensions(content: bytes, min_dim: int = MIN_DIMENSION) -> tuple[
         return None
 
 
+async def detect_login_wall(page) -> tuple[bool, str]:
+    """Sayfanin login ekranina / giris duvarina dusup dusmedigini kontrol eder."""
+    current_url = page.url or ""
+    if any(path in current_url.lower() for path in ["/login", "checkpoint", "recover"]):
+        return True, f"Login URL yonlendirmesi algilandi ({current_url})"
+
+    signals = await page.evaluate(
+        """() => {
+            const hasPassInput = Boolean(document.querySelector('input[type="password"]'));
+            const hasLoginForm = Boolean(document.querySelector('form[action*="login"]'));
+            const bodyText = (document.body && document.body.innerText) ? document.body.innerText : '';
+            const lower = bodyText.toLowerCase();
+            const phraseMatch =
+                lower.includes('facebook’a giriş yap') ||
+                lower.includes("facebook'a giriş yap") ||
+                lower.includes('log in to facebook') ||
+                lower.includes('hesabına giriş yap') ||
+                lower.includes('giriş yap veya kaydol');
+            return {
+                hasPassInput,
+                hasLoginForm,
+                phraseMatch,
+                height: document.body ? document.body.scrollHeight : 0
+            };
+        }"""
+    )
+
+    if signals.get("hasPassInput") or signals.get("hasLoginForm"):
+        return True, "Giris formu / sifre alani algilandi"
+    if signals.get("phraseMatch") and (signals.get("height") or 0) <= 1050:
+        return True, "Giris duvarina ait metin ve dar sayfa yuksekligi algilandi"
+    return False, ""
+
+
 async def dismiss_overlays(page) -> None:
     for label in [
         "Tüm çerezlere izin ver",
@@ -147,9 +181,10 @@ async def dismiss_overlays(page) -> None:
                 pass
 
 
-async def collect_candidate_urls(page) -> list[str]:
+async def collect_candidate_urls(page) -> tuple[list[str], bool]:
     collected = []
     seen = set()
+    hit_login_wall = False
 
     async def snapshot_urls() -> None:
         dom_srcs: list[str] = await page.evaluate(
@@ -172,6 +207,11 @@ async def collect_candidate_urls(page) -> list[str]:
 
     await snapshot_urls()
 
+    is_wall, reason = await detect_login_wall(page)
+    if is_wall:
+        hit_login_wall = True
+        print(f"UYARI: Login duvari tespit edildi -> {reason}")
+
     prev_height = 0
     stagnant_rounds = 0
 
@@ -186,12 +226,16 @@ async def collect_candidate_urls(page) -> list[str]:
             f"Adim {step + 1}/{SCROLL_STEPS} - Toplam aday URL: {len(collected)} - Yukseklik: {current_height}"
         )
 
-        # Login duvarina dusuldugunde yukseklik sabit veya cok dusuk kalirsa erken cik
-        if current_height <= 950 and len(collected) > 0 and step >= 3:
-            stagnant_rounds += 2
-            if stagnant_rounds >= 2:
-                break
-            continue
+        is_wall, reason = await detect_login_wall(page)
+        if is_wall:
+            hit_login_wall = True
+            print(f"UYARI: Scroll sirasinda login duvari algilandi ({reason}); daha fazla scroll durduruluyor.")
+            break
+
+        if current_height <= 950 and len(collected) > 0 and step >= 2:
+            hit_login_wall = True
+            print("UYARI: Sayfa yuksekligi 950px seviyesine dustu (muhtemel giris/engel katmani); erken cikiliyor.")
+            break
 
         if current_height == prev_height:
             stagnant_rounds += 1
@@ -201,7 +245,7 @@ async def collect_candidate_urls(page) -> list[str]:
             stagnant_rounds = 0
             prev_height = current_height
 
-    return collected
+    return collected, hit_login_wall
 
 
 async def run_scraper_and_download() -> int:
@@ -263,8 +307,12 @@ async def run_scraper_and_download() -> int:
         await asyncio.sleep(3.0)
         await dismiss_overlays(page)
 
-        urls = await collect_candidate_urls(page)
+        urls, hit_login_wall = await collect_candidate_urls(page)
         print(f"Toplanan benzersiz aday URL sayisi: {len(urls)}")
+        if hit_login_wall and not fb_cookie:
+            print("Bilgi: Daha fazla gecmis gorsel icin GitHub Secrets icinde FB_COOKIE tanimlayabilirsin.")
+        elif hit_login_wall and fb_cookie:
+            print("Bilgi: FB_COOKIE tanimli oldugu halde login duvari goruldu; cerez suresi dolmus olabilir.")
 
         for url in urls:
             full_url = urljoin(TARGET_URL, url)
