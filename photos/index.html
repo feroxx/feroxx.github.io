@@ -25,10 +25,22 @@
     h1 {
       margin: 0;
       font-size: 1.5rem;
+      color: #0f1e36;
+    }
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .count {
       color: #4b5563;
       font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .updated {
+      color: #6b7280;
+      font-size: 0.85rem;
     }
     .grid {
       max-width: 1200px;
@@ -42,22 +54,23 @@
       flex-direction: column;
       background: #ffffff;
       border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       text-decoration: none;
       color: inherit;
+      cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
     }
     .card img {
       width: 100%;
-      height: 180px;
-      object-fit: cover;
+      aspect-ratio: 4 / 5;
+      object-fit: contain;
       display: block;
-      background: #eef2f7;
+      background: #f8fafc;
     }
     .card span {
       padding: 10px 12px;
@@ -66,58 +79,258 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      border-top: 1px solid #f1f5f9;
     }
-    .empty {
+    .status {
+      max-width: 1200px;
+      margin: 40px auto;
+      text-align: center;
       color: #6b7280;
+      font-size: 0.95rem;
     }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox-content {
+      position: relative;
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .lightbox-content img {
+      max-width: 90vw;
+      max-height: 78vh;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #000;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+    }
+    .lightbox-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .lightbox-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .lightbox-prev { left: 16px; }
+    .lightbox-next { right: 16px; }
   </style>
 </head>
 <body>
   <header>
     <h1>AHEF Duyuru Fotoğrafları</h1>
-    <div class="count">Toplam: 10 görsel</div>
+    <div class="meta">
+      <div class="count" id="count">Yükleniyor...</div>
+      <div class="updated" id="updated"></div>
+    </div>
   </header>
-  <main class="grid">
-      <a class="card" href="d266ff8083c8.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="d266ff8083c8.jpg" alt="d266ff8083c8.jpg" loading="lazy" />
-        <span title="d266ff8083c8.jpg">d266ff8083c8.jpg · 1122x1402</span>
-      </a>
-      <a class="card" href="2b31e0ca959b.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="2b31e0ca959b.jpg" alt="2b31e0ca959b.jpg" loading="lazy" />
-        <span title="2b31e0ca959b.jpg">2b31e0ca959b.jpg · 1122x1402</span>
-      </a>
-      <a class="card" href="fb216a73b563.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="fb216a73b563.jpg" alt="fb216a73b563.jpg" loading="lazy" />
-        <span title="fb216a73b563.jpg">fb216a73b563.jpg · 1092x1440</span>
-      </a>
-      <a class="card" href="a7a49c0fe515.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="a7a49c0fe515.jpg" alt="a7a49c0fe515.jpg" loading="lazy" />
-        <span title="a7a49c0fe515.jpg">a7a49c0fe515.jpg · 1092x1440</span>
-      </a>
-      <a class="card" href="1c1d3f32a46b.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="1c1d3f32a46b.jpg" alt="1c1d3f32a46b.jpg" loading="lazy" />
-        <span title="1c1d3f32a46b.jpg">1c1d3f32a46b.jpg · 1092x1440</span>
-      </a>
-      <a class="card" href="73ec32e22a08.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="73ec32e22a08.jpg" alt="73ec32e22a08.jpg" loading="lazy" />
-        <span title="73ec32e22a08.jpg">73ec32e22a08.jpg · 1122x1402</span>
-      </a>
-      <a class="card" href="94d6b805c9ac.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="94d6b805c9ac.jpg" alt="94d6b805c9ac.jpg" loading="lazy" />
-        <span title="94d6b805c9ac.jpg">94d6b805c9ac.jpg · 1122x1402</span>
-      </a>
-      <a class="card" href="68fc358e53c8.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="68fc358e53c8.jpg" alt="68fc358e53c8.jpg" loading="lazy" />
-        <span title="68fc358e53c8.jpg">68fc358e53c8.jpg · 1122x1402</span>
-      </a>
-      <a class="card" href="4044a1319f1d.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="4044a1319f1d.jpg" alt="4044a1319f1d.jpg" loading="lazy" />
-        <span title="4044a1319f1d.jpg">4044a1319f1d.jpg · 1086x1448</span>
-      </a>
-      <a class="card" href="3de52fe80adf.jpg" target="_blank" rel="noopener noreferrer">
-        <img src="3de52fe80adf.jpg" alt="3de52fe80adf.jpg" loading="lazy" />
-        <span title="3de52fe80adf.jpg">3de52fe80adf.jpg · 960x960</span>
-      </a>
-  </main>
+
+  <main class="grid" id="grid"></main>
+  <div class="status" id="status" style="display: none;"></div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lbClose" title="Kapat">&times;</button>
+    <button class="lightbox-nav lightbox-prev" id="lbPrev" title="Önceki">&#8249;</button>
+    <div class="lightbox-content">
+      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-bar">
+        <span id="lbCaption"></span>
+        <a class="lightbox-btn" id="lbOpen" href="#" target="_blank" rel="noopener noreferrer">Orijinali Aç</a>
+      </div>
+    </div>
+    <button class="lightbox-nav lightbox-next" id="lbNext" title="Sonraki">&#8250;</button>
+  </div>
+
+  <script>
+    (function () {
+      const gridEl = document.getElementById('grid');
+      const countEl = document.getElementById('count');
+      const updatedEl = document.getElementById('updated');
+      const statusEl = document.getElementById('status');
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lbImg');
+      const lbCaption = document.getElementById('lbCaption');
+      const lbOpen = document.getElementById('lbOpen');
+      const lbClose = document.getElementById('lbClose');
+      const lbPrev = document.getElementById('lbPrev');
+      const lbNext = document.getElementById('lbNext');
+
+      let photos = [];
+      let currentIndex = 0;
+
+      function formatDate(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return 'Son güncelleme: ' + d.toLocaleString('tr-TR');
+      }
+
+      function openLightbox(index) {
+        if (!photos.length) return;
+        currentIndex = (index + photos.length) % photos.length;
+        const item = photos[currentIndex];
+        lbImg.src = item.src;
+        lbImg.alt = item.filename;
+        lbOpen.href = item.src;
+        const dims = item.width && item.height ? ` · ${item.width}x${item.height}` : '';
+        lbCaption.textContent = `${currentIndex + 1} / ${photos.length} — ${item.filename}${dims}`;
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lbImg.src = '';
+      }
+
+      lbClose.addEventListener('click', closeLightbox);
+      lbPrev.addEventListener('click', () => openLightbox(currentIndex - 1));
+      lbNext.addEventListener('click', () => openLightbox(currentIndex + 1));
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') openLightbox(currentIndex - 1);
+        if (e.key === 'ArrowRight') openLightbox(currentIndex + 1);
+      });
+
+      function renderPhotos(items, updatedAt) {
+        photos = items.map((item) => {
+          const filename = (item.filename || '').trim();
+          const src = (item.url || filename).trim();
+          return {
+            filename: filename || src.split('/').pop(),
+            src,
+            width: item.width,
+            height: item.height,
+          };
+        }).filter((p) => p.src);
+
+        countEl.textContent = `Toplam: ${photos.length} görsel`;
+        updatedEl.textContent = formatDate(updatedAt);
+
+        if (!photos.length) {
+          statusEl.textContent = 'Henüz görsel bulunmuyor.';
+          statusEl.style.display = 'block';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        photos.forEach((photo, idx) => {
+          const card = document.createElement('a');
+          card.className = 'card';
+          card.href = photo.src;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+          card.addEventListener('click', (e) => {
+            e.preventDefault();
+            openLightbox(idx);
+          });
+
+          const img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = photo.filename;
+          img.loading = 'lazy';
+
+          const label = document.createElement('span');
+          const dims = photo.width && photo.height ? ` · ${photo.width}x${photo.height}` : '';
+          label.title = photo.filename;
+          label.textContent = `${photo.filename}${dims}`;
+
+          card.appendChild(img);
+          card.appendChild(label);
+          fragment.appendChild(card);
+        });
+
+        gridEl.innerHTML = '';
+        gridEl.appendChild(fragment);
+      }
+
+      async function loadGallery() {
+        const ts = Date.now();
+        try {
+          const res = await fetch(`gallery.json?t=${ts}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('gallery.json HTTP ' + res.status);
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : (Array.isArray(data.images) ? data.images : []);
+          if (items.length) {
+            renderPhotos(items, data.updated_at);
+            return;
+          }
+          throw new Error('gallery.json boş');
+        } catch (_) {
+          try {
+            const res = await fetch(`manifest.json?t=${ts}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('manifest.json HTTP ' + res.status);
+            const data = await res.json();
+            const entries = Array.isArray(data.entries) ? data.entries : [];
+            renderPhotos(entries, null);
+          } catch (err) {
+            countEl.textContent = 'Hata';
+            statusEl.textContent = 'Görseller yüklenemedi. Lütfen sayfayı yenileyin.';
+            statusEl.style.display = 'block';
+          }
+        }
+      }
+
+      loadGallery();
+    })();
+  </script>
 </body>
 </html>
