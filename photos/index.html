@@ -251,7 +251,7 @@
       });
 
       function renderPhotos(items, updatedAt) {
-        photos = items.map((item) => {
+        photos = items.slice().reverse().map((item) => {
           const filename = (item.filename || '').trim();
           const src = (item.url || filename).trim();
           return {
