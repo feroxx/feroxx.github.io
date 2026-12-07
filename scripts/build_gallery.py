@@ -51,7 +51,7 @@ def get_ordered_images() -> list[tuple[Path, str | None]]:
     ordered: list[tuple[Path, str | None]] = []
     seen_names: set[str] = set()
 
-    for entry in reversed(load_manifest_entries()):
+    for entry in load_manifest_entries():
         if not isinstance(entry, dict):
             continue
         filename = entry.get("filename")

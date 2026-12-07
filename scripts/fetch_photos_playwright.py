@@ -314,6 +314,7 @@ async def run_scraper_and_download() -> int:
         elif hit_login_wall and fb_cookie:
             print("Bilgi: FB_COOKIE tanimli oldugu halde login duvari goruldu; cerez suresi dolmus olabilir.")
 
+        new_entries: list[dict] = []
         for url in urls:
             full_url = urljoin(TARGET_URL, url)
             try:
@@ -348,7 +349,7 @@ async def run_scraper_and_download() -> int:
 
                 added_iso = datetime.now(timezone.utc).isoformat()
                 known_hashes.add(digest)
-                entries.append(
+                new_entries.append(
                     {
                         "filename": filename,
                         "sha256": digest,
@@ -364,7 +365,7 @@ async def run_scraper_and_download() -> int:
         await browser.close()
 
     manifest["hashes"] = sorted(known_hashes)
-    manifest["entries"] = entries
+    manifest["entries"] = new_entries + entries
     save_manifest(manifest)
     print(f"Elenen kucuk/gecersiz gorsel sayisi: {skipped_small}")
     print(f"Basarisiz indirme sayisi: {failed_count}")
